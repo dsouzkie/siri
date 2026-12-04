@@ -1,0 +1,75 @@
+@import "tailwindcss";
+
+@theme {
+  --font-display: "Playfair Display", Georgia, serif;
+  --font-hand: "Caveat", cursive;
+  --font-sans: "Inter", system-ui, -apple-system, sans-serif;
+
+  --color-blush: #f7c8d0;
+  --color-peach: #fbd6bd;
+  --color-gold: #e7b971;
+  --color-cream: #fff9f5;
+  --color-lavender: #e5daf8;
+  --color-ink: #3b2a2a;
+  --color-ink-soft: #6f5a5a;
+}
+
+@layer base {
+  html,
+  body,
+  #root {
+    min-height: 100%;
+    font-family: var(--font-sans);
+    background-color: var(--color-cream);
+    color: var(--color-ink);
+  }
+}
+
+.font-display {
+  font-family: var(--font-display);
+}
+
+.font-hand {
+  font-family: var(--font-hand);
+}
+
+.glass-card {
+  background: rgba(255, 252, 249, 0.72);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border: 1px solid rgba(255, 255, 255, 0.75);
+  box-shadow:
+    0 20px 60px -15px rgba(186, 126, 114, 0.22),
+    0 4px 16px -4px rgba(186, 126, 114, 0.12);
+}
+
+.pastel-sky {
+  background:
+    radial-gradient(circle at 18% 20%, rgba(247, 200, 208, 0.55) 0%, transparent 45%),
+    radial-gradient(circle at 82% 24%, rgba(229, 218, 248, 0.55) 0%, transparent 46%),
+    radial-gradient(circle at 50% 85%, rgba(251, 214, 189, 0.6) 0%, transparent 52%),
+    linear-gradient(160deg, #fff9f5 0%, #fff1ea 52%, #f9eff8 100%);
+}
+
+@keyframes floatSlow {
+  0%,
+  100% {
+    transform: translateY(0px) translateX(0px) rotate(-1.5deg);
+  }
+  50% {
+    transform: translateY(-22px) translateX(8px) rotate(1.5deg);
+  }
+}
+
+.animate-float-slow {
+  animation: floatSlow 7s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-float-slow {
+    animation: none;
+  }
+  * {
+    scroll-behavior: auto !important;
+  }
+}

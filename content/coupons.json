@@ -1,0 +1,38 @@
+[
+  {
+    "id": "coffee-on-me",
+    "title": "1 Free Coffee & Pastry",
+    "description": "Your favorite order, my treat, zero excuses — whenever you crave it.",
+    "emoji": "☕"
+  },
+  {
+    "id": "movie-night",
+    "title": "1 Movie Night (Your Pick)",
+    "description": "You choose the movie, the snacks, and the vibe. No veto power allowed.",
+    "emoji": "🎬"
+  },
+  {
+    "id": "rant-session",
+    "title": "1 Unlimited Rant Session",
+    "description": "Full dramatic storytelling welcome. I will take your side 100% of the time.",
+    "emoji": "🗣️"
+  },
+  {
+    "id": "listen-no-questions",
+    "title": "I'll Listen, No Questions Asked",
+    "description": "Day or night, call or text — no advice unless you ask, just pure support.",
+    "emoji": "💛"
+  },
+  {
+    "id": "spontaneous-drive",
+    "title": "1 Spontaneous Hangout",
+    "description": "Dessert run, long walk, or random adventure — valid anytime.",
+    "emoji": "🌙"
+  },
+  {
+    "id": "hype-squad",
+    "title": "Emergency Hype Squad",
+    "description": "Redeem before any big day for an immediate confidence boost and pep talk.",
+    "emoji": "✨"
+  }
+]

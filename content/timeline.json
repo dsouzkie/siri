@@ -1,0 +1,38 @@
+[
+  {
+    "date": "Chapter 01",
+    "title": "Where it all started",
+    "caption": "Who knew a random conversation would turn into my favorite friendship.",
+    "image": "/photos/placeholder-1.svg"
+  },
+  {
+    "date": "Chapter 02",
+    "title": "Coffee & chaos",
+    "caption": "Two iced coffees, zero sense of time, and way too many tangents.",
+    "image": "/photos/placeholder-2.svg"
+  },
+  {
+    "date": "Chapter 03",
+    "title": "The unplanned adventure",
+    "caption": "When 'let's just step out for 20 minutes' turned into a whole evening.",
+    "image": "/photos/placeholder-3.svg"
+  },
+  {
+    "date": "Chapter 04",
+    "title": "Uncontrollable laughter",
+    "caption": "Still one of the hardest we've ever laughed — and we can't even explain why.",
+    "image": "/photos/placeholder-4.svg"
+  },
+  {
+    "date": "Chapter 05",
+    "title": "Quiet support",
+    "caption": "The days that proved you're the kind of friend everyone hopes to find.",
+    "image": "/photos/placeholder-5.svg"
+  },
+  {
+    "date": "Chapter 06",
+    "title": "Right here, today",
+    "caption": "Celebrating you on 8 December — and everything ahead of you.",
+    "image": "/photos/placeholder-6.svg"
+  }
+]

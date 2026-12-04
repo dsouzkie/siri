@@ -1,0 +1,50 @@
+[
+  {
+    "id": "joke-1",
+    "title": "☕ The 5-Minute Coffee",
+    "hint": "Scratch to remember what 'quick catch-up' actually means",
+    "reveal": "Never once in history has our 'quick 15-minute coffee' lasted less than three hours."
+  },
+  {
+    "id": "joke-2",
+    "title": "🗺️ Human GPS",
+    "hint": "Scratch for our legendary navigation skills",
+    "reveal": "Confidence: 100%. Direction: completely opposite of where we needed to go."
+  },
+  {
+    "id": "joke-3",
+    "title": "🎧 The Voice Note Novel",
+    "hint": "Scratch to unlock the podcast",
+    "reveal": "'Sorry this is a short voice note' — proceeds to send a 7-minute documentary."
+  },
+  {
+    "id": "joke-4",
+    "title": "🍜 Food Decision Committee",
+    "hint": "Scratch to see how we pick dinner",
+    "reveal": "'I'm fine with anything' followed by vetoing the first six suggestions."
+  },
+  {
+    "id": "joke-5",
+    "title": "👀 The Telepathic Look",
+    "hint": "Scratch to decode the eyebrow raise",
+    "reveal": "One glance across the room and we already have a full debrief scheduled."
+  },
+  {
+    "id": "joke-6",
+    "title": "🌙 2 AM Philosophy",
+    "hint": "Scratch for our late-night wisdom",
+    "reveal": "Solving the entire universe at 2 AM and forgetting all of it by 9 AM."
+  },
+  {
+    "id": "joke-7",
+    "title": "📸 The 47th Take",
+    "hint": "Scratch for the photo rule",
+    "reveal": "'Just take one quick photo' = 47 burst shots and we still pick photo #2."
+  },
+  {
+    "id": "joke-8",
+    "title": "💛 Always Right",
+    "hint": "Scratch for an undeniable fact",
+    "reveal": "Okay fine, you were right that time. And the time before that. Happy birthday!"
+  }
+]

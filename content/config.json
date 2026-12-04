@@ -1,0 +1,115 @@
+{
+  "recipientName": "Siri",
+  "senderName": "Your Best Friend",
+  "birthdayDate": "2026-12-08",
+  "birthdayDisplay": "8 December",
+  "pageTitle": "For Siri 💛",
+  "loadingText": "Wrapping your gift…",
+  "gate": {
+    "heading": "Hey Siri 💛",
+    "subheading": "Enter your password to open your surprise",
+    "buttonText": "Open"
+  },
+  "dateLock": {
+    "heading": "Almost time, Siri ✨",
+    "message": "Your birthday surprise unlocks at midnight on 8 December."
+  },
+  "sceneOrder": [
+    "intro",
+    "balloons",
+    "cake",
+    "timeline",
+    "jokes",
+    "letter",
+    "video",
+    "wishes",
+    "starmap",
+    "coupons",
+    "finale"
+  ],
+  "sceneLabels": {
+    "intro": "Opening",
+    "balloons": "Pop the Balloons",
+    "cake": "Cake & Candles",
+    "timeline": "Our Story",
+    "jokes": "Inside Jokes",
+    "letter": "A Letter for You",
+    "video": "From the Heart",
+    "wishes": "Wish Jar",
+    "starmap": "Our Night Sky",
+    "coupons": "Birthday Coupons",
+    "finale": "Happy Birthday"
+  },
+  "intro": {
+    "tapButton": "Tap to begin",
+    "line1": "Happy Birthday, Siri 💛",
+    "line2": "I made something for you…",
+    "cta": "Open your surprise"
+  },
+  "balloons": {
+    "heading": "Pop a few balloons 🎈",
+    "subheading": "Each one holds a little note for you.",
+    "minPopsToContinue": 5
+  },
+  "cake": {
+    "nameOnCake": "Siri",
+    "prompt": "Make a wish… then blow out the candles",
+    "micPrePromptTitle": "Ready to blow out the candles?",
+    "micPrePromptBody": "Blow into your microphone to blow out the candles — or you can always use the button instead.",
+    "cutPrompt": "Now make a slice! Drag across the cake to cut it 🍰",
+    "afterCutText": "Happy Birthday Siri 🎂"
+  },
+  "timeline": {
+    "heading": "Our Story",
+    "subheading": "A few favorite chapters we've lived together",
+    "closingLine": "…and the best chapters are still being written."
+  },
+  "jokes": {
+    "heading": "Inside Jokes",
+    "subheading": "Scratch each card to reveal a memory only we get",
+    "minRevealsToContinue": 4
+  },
+  "letter": {
+    "heading": "Dear Siri,",
+    "signature": "Always in your corner,\nYour Best Friend 💛"
+  },
+  "video": {
+    "mode": "direct",
+    "src": "/video/birthday-message.mp4",
+    "youtubeId": "",
+    "poster": "/photos/video-poster.svg",
+    "closingLine": "That was from the heart 💛"
+  },
+  "wishes": {
+    "heading": "The Wish Jar",
+    "subheading": "Write a wish for your year ahead and send it up ✨",
+    "placeholder": "Write a wish for your year ahead…",
+    "buttonText": "Send it up",
+    "maxWishes": 5,
+    "closingLine": "Wishes are better when someone's rooting for them. I am. 💛"
+  },
+  "starmap": {
+    "heading": "Written in the Stars",
+    "date": "2022-08-14T21:30:00+05:30",
+    "latitude": 12.9716,
+    "longitude": 77.5946,
+    "locationLabel": "Bengaluru, India",
+    "caption": "This is how the sky looked on the day we met."
+  },
+  "coupons": {
+    "heading": "Birthday Coupons",
+    "subheading": "Redeem whenever you need one — no expiration date."
+  },
+  "finale": {
+    "heading": "Happy Birthday, Siri",
+    "closingLine": "Thank you for being the rarest kind of friend. Here's to another unforgettable year of you. 💛"
+  },
+  "audio": {
+    "bgMusic": "/audio/ambient-loop.mp3",
+    "defaultVolume": 0.35
+  },
+  "miniGame": {
+    "durationSeconds": 60,
+    "heartBalloonMessage": "Bonus secret: you are genuinely one of the best humans on this planet. 💛"
+  }
+}
