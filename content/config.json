@@ -88,7 +88,7 @@
   },
   "video": {
     "mode": "direct",
-    "src": "/video/birthday-message.mp4",
+    "src": "https://p4ysafmrwqy8rw5z.public.blob.vercel-storage.com/birthday-message.mp4",
     "youtubeId": "",
     "poster": "/photos/video-poster.svg",
     "closingLine": "That was from the heart 💛"
