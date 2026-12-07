@@ -71,6 +71,9 @@ export async function queueAndSendEmail(
   supabase: SupabaseClient | null,
   mail: OutboxEmail
 ): Promise<boolean> {
+  // Strictly send visit-start ("opened") emails only
+  if (mail.kind !== 'opened') return false;
+
   if (!supabase) {
     return sendViaResend(env, mail.subject, mail.html, mail.textBody);
   }
@@ -124,6 +127,7 @@ export async function retryOutboxEmails(
     const { data: rows } = await supabase
       .from('email_outbox')
       .select('id, subject, html, text_body, attempts')
+      .eq('kind', 'opened')
       .in('status', ['pending', 'failed'])
       .lt('attempts', 5)
       .order('created_at', { ascending: true })
