@@ -1,11 +1,11 @@
-import { useEffect, useState, type FormEvent } from 'react';
+import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { motion } from 'framer-motion';
 import { Eye, EyeOff, Lock, Sparkles } from 'lucide-react';
-import { openGate, type AccessMode } from '@/lib/api';
+import { openGate, type AccessRole } from '@/lib/api';
 import { siteConfig } from '@/lib/content';
 
 interface PasswordGateProps {
-  onSuccess: (mode: AccessMode) => void;
+  onSuccess: (role: AccessRole) => void;
 }
 
 const DECOR_BALLOONS = [
@@ -36,6 +36,13 @@ export function PasswordGate({ onSuccess }: PasswordGateProps) {
   const [countdown, setCountdown] = useState(() =>
     lockedUntil ? formatCountdown(lockedUntil) : null
   );
+  const inputRef = useRef<HTMLInputElement | null>(null);
+
+  useEffect(() => {
+    if (window.matchMedia?.('(pointer: fine)').matches) {
+      inputRef.current?.focus();
+    }
+  }, []);
 
   useEffect(() => {
     if (!lockedUntil) return;
@@ -60,8 +67,8 @@ export function PasswordGate({ onSuccess }: PasswordGateProps) {
       return;
     }
 
-    if (res.ok && res.m) {
-      onSuccess(res.m);
+    if (res.ok && res.role) {
+      onSuccess(res.role);
       return;
     }
 
@@ -70,7 +77,7 @@ export function PasswordGate({ onSuccess }: PasswordGateProps) {
   }
 
   return (
-    <div className="pastel-sky relative flex min-h-screen w-full items-center justify-center overflow-hidden px-4 py-10">
+    <div className="pastel-sky relative flex min-h-dvh w-full items-center justify-center overflow-hidden px-4 py-10">
       {/* Gently floating pastel balloons */}
       <div className="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden="true">
         {DECOR_BALLOONS.map((b, idx) => (
@@ -113,7 +120,7 @@ export function PasswordGate({ onSuccess }: PasswordGateProps) {
             ? { duration: 0.42, ease: 'easeInOut' }
             : { duration: 0.7, ease: [0.22, 1, 0.36, 1] }
         }
-        className="glass-card relative z-10 w-full max-w-md rounded-3xl p-8 text-center sm:p-10"
+        className="glass-card relative z-10 w-full max-w-md rounded-3xl p-6 text-center sm:p-10"
       >
         {lockedUntil && countdown ? (
           <div className="space-y-6">
@@ -156,9 +163,14 @@ export function PasswordGate({ onSuccess }: PasswordGateProps) {
             </div>
 
             <div className="space-y-2">
-              <h1 className="font-display text-3xl font-semibold tracking-tight text-[#3B2A2A] sm:text-4xl">
+              <h1 className="font-display text-3xl font-semibold text-[#3B2A2A] sm:text-4xl">
                 {siteConfig.gate.heading}
               </h1>
+              {siteConfig.features?.gateLevel21 && siteConfig.gate.level21Tag && (
+                <p className="text-xs font-medium text-[#C48252]">
+                  {siteConfig.gate.level21Tag}
+                </p>
+              )}
               <p className="text-sm text-[#6F5A5A] sm:text-base">
                 {siteConfig.gate.subheading}
               </p>
@@ -166,14 +178,17 @@ export function PasswordGate({ onSuccess }: PasswordGateProps) {
 
             <div className="relative">
               <input
+                ref={inputRef}
                 type={showText ? 'text' : 'password'}
                 value={input}
                 onChange={(e) => {
                   setInput(e.target.value);
                   if (errorMsg) setErrorMsg(null);
                 }}
-                autoFocus
                 autoComplete="off"
+                autoCapitalize="none"
+                autoCorrect="off"
+                enterKeyHint="go"
                 spellCheck={false}
                 aria-label="Password"
                 className="w-full rounded-2xl border border-[#EBC9C3] bg-white/85 px-4 py-3.5 pr-12 text-center text-base text-[#3B2A2A] shadow-sm outline-none transition focus:border-[#E59AA8] focus:ring-4 focus:ring-[#F7C8D0]/40"

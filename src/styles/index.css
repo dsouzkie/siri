@@ -19,9 +19,25 @@
   body,
   #root {
     min-height: 100%;
+    min-height: 100dvh;
     font-family: var(--font-sans);
     background-color: var(--color-cream);
     color: var(--color-ink);
+    -webkit-tap-highlight-color: transparent;
+    overscroll-behavior-x: none;
+  }
+
+  html,
+  body {
+    overflow-x: clip;
+  }
+
+  button,
+  a,
+  input,
+  textarea,
+  [role="button"] {
+    touch-action: manipulation;
   }
 }
 

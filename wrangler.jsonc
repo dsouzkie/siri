@@ -14,6 +14,9 @@
     "crons": ["*/5 * * * *"]
   },
   "vars": {
-    "ENABLE_DATE_LOCK": "false"
+    "ENABLE_DATE_LOCK": "false",
+    "TRACKING_ENABLED": "true",
+    "EMAIL_MILESTONES": "",
+    "DAILY_DIGEST": "false"
   }
 }

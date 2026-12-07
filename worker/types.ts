@@ -5,20 +5,21 @@ export interface Env {
   JWT_SECRET?: string;
   SUPABASE_URL?: string;
   SUPABASE_SERVICE_KEY?: string;
-  APPS_SCRIPT_WEBHOOK_URL?: string;
-  APPS_SCRIPT_SECRET?: string;
+  RESEND_API_KEY?: string;
   OWNER_EMAIL?: string;
+  FROM_EMAIL?: string;
+  CRON_SECRET?: string;
   ENABLE_DATE_LOCK?: string;
   UNLOCK_AT_IST?: string;
-  CRON_SECRET?: string;
+  TRACKING_ENABLED?: string;
+  EMAIL_MILESTONES?: string;
+  DAILY_DIGEST?: string;
 }
 
-export type RoleCode = 's' | 'o';
+export type Role = 'siri' | 'owner';
 
 export interface SessionClaims {
-  r: RoleCode;
-  v?: string;
-  vn?: number;
+  role: Role;
 }
 
 export const SCENE_ORDER = [

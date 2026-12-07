@@ -34,5 +34,12 @@
     "title": "Emergency Hype Squad",
     "description": "Redeem before any big day for an immediate confidence boost and pep talk.",
     "emoji": "✨"
+  },
+  {
+    "id": "twenty-one-adventure",
+    "title": "One 21st-Birthday Adventure of Your Choice",
+    "description": "Golden 21st edition — road trip, fancy dinner, or a full day planned around you.",
+    "emoji": "🌟",
+    "special": true
   }
 ]

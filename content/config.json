@@ -1,6 +1,6 @@
 {
   "recipientName": "Siri",
-  "senderName": "Your Best Friend",
+  "senderName": "Kittu",
   "birthdayDate": "2026-12-08",
   "birthdayDisplay": "8 December",
   "pageTitle": "For Siri 💛",
@@ -8,7 +8,21 @@
   "gate": {
     "heading": "Hey Siri 💛",
     "subheading": "Enter your password to open your surprise",
+    "level21Tag": "Level 21 loading… 🎮",
     "buttonText": "Open"
+  },
+  "features": {
+    "gateLevel21": true,
+    "introAgeFlip": true,
+    "balloons21": true,
+    "cakeNumberCandles": true,
+    "timelineAgeCounter": false,
+    "twentyOneList": true,
+    "goldenCoupon21": true,
+    "starMap21Caption": false,
+    "gameGolden21Balloon": true,
+    "finale21Fireworks": true,
+    "finaleAchievementToast": true
   },
   "dateLock": {
     "heading": "Almost time, Siri ✨",
@@ -24,7 +38,6 @@
     "video",
     "wishes",
     "starmap",
-    "coupons",
     "finale"
   ],
   "sceneLabels": {
@@ -32,7 +45,7 @@
     "balloons": "Pop the Balloons",
     "cake": "Cake & Candles",
     "timeline": "Our Story",
-    "jokes": "Inside Jokes",
+    "jokes": "Our Inside Jokes",
     "letter": "A Letter for You",
     "video": "From the Heart",
     "wishes": "Wish Jar",
@@ -60,18 +73,18 @@
     "afterCutText": "Happy Birthday Siri 🎂"
   },
   "timeline": {
-    "heading": "Our Story",
+    "heading": "Our Story, One Memory at a Time ❤️",
     "subheading": "A few favorite chapters we've lived together",
-    "closingLine": "…and the best chapters are still being written."
+    "closingLine": "And who would've thought that two little kids, living their own separate stories, would eventually create a few chapters together? Here's hoping we get to write many, many more. ❤️"
   },
   "jokes": {
-    "heading": "Inside Jokes",
-    "subheading": "Scratch each card to reveal a memory only we get",
+    "heading": "Our Inside Jokes",
+    "subheading": "A few memories only we get 💛",
     "minRevealsToContinue": 4
   },
   "letter": {
-    "heading": "Dear Siri,",
-    "signature": "Always in your corner,\nYour Best Friend 💛"
+    "heading": "Hello Siru! ❤️🥺",
+    "signature": "Yours Truly,\nKittu"
   },
   "video": {
     "mode": "direct",
@@ -90,11 +103,11 @@
   },
   "starmap": {
     "heading": "Written in the Stars",
-    "date": "2022-08-14T21:30:00+05:30",
+    "date": "2026-05-28T21:30:00+05:30",
     "latitude": 12.9716,
     "longitude": 77.5946,
     "locationLabel": "Bengaluru, India",
-    "caption": "This is how the sky looked on the day we met."
+    "caption": "Remember this night — 28 May 2026, our rainy date night ✨"
   },
   "coupons": {
     "heading": "Birthday Coupons",
@@ -102,14 +115,20 @@
   },
   "finale": {
     "heading": "Happy Birthday, Siri",
-    "closingLine": "Thank you for being the rarest kind of friend. Here's to another unforgettable year of you. 💛"
+    "closingLine": "Thank you for being the rarest kind of friend. I'll always love you and take care. 💛"
   },
   "audio": {
-    "bgMusic": "/audio/ambient-loop.mp3",
-    "defaultVolume": 0.35
+    "bgMusic": "/audio/piano-loop.mp3",
+    "defaultVolume": 0.35,
+    "tracks": {
+      "intro": { "src": "/audio/rich-flex.mp3", "volume": 0.8 },
+      "cake": { "src": "/audio/happy-birthday-siri.mp3", "volume": 0.75 },
+      "timeline": { "src": "/audio/if-the-world-was-ending.mp3", "volume": 0.65 },
+      "ambient": { "src": "/audio/piano-loop.mp3", "volume": 0.35 }
+    }
   },
   "miniGame": {
     "durationSeconds": 60,
-    "heartBalloonMessage": "Bonus secret: you are genuinely one of the best humans on this planet. 💛"
+    "heartBalloonMessage": "Bonus secret: no matter how far we drift or what we call this, you will always matter to me, Siri. 💛"
   }
 }

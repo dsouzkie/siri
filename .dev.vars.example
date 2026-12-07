@@ -1,0 +1,28 @@
+# Copy to .dev.vars for local Cloudflare Wrangler development (`npm run dev:worker`).
+# In production, set each secret with: npx wrangler secret put <NAME>
+# NEVER commit real secrets, hashes, or passwords.
+
+# Generate PBKDF2-SHA256 hashes with: npm run hash-password
+SIRI_PASSWORD_HASH=CHANGE_ME
+OWNER_PASSWORD_HASH=CHANGE_ME
+
+# Random string (32+ chars) for HS256 JWT signing
+JWT_SECRET=CHANGE_ME
+
+# Supabase project URL and service_role key (server-side only)
+SUPABASE_URL=https://CHANGE_ME.supabase.co
+SUPABASE_SERVICE_KEY=CHANGE_ME
+
+# Resend API key & email addresses
+RESEND_API_KEY=CHANGE_ME
+OWNER_EMAIL=CHANGE_ME@example.com
+FROM_EMAIL=For Siri <CHANGE_ME@example.com>
+
+# Random secret for manual cron endpoint (Authorization: Bearer <CRON_SECRET>)
+CRON_SECRET=CHANGE_ME
+
+# Optional non-secret overrides (also configurable in wrangler.jsonc)
+ENABLE_DATE_LOCK=false
+TRACKING_ENABLED=true
+EMAIL_MILESTONES=video_started,video_completed,cake_blown,letter_completed
+DAILY_DIGEST=false

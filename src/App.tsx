@@ -1,78 +1,53 @@
-import { useState } from 'react';
-import { getAccess, getSavedScene, setSavedScene, type AccessMode } from '@/lib/api';
+import { lazy, Suspense, useState } from 'react';
+import { getAccess, getSavedScene, type AccessRole } from '@/lib/api';
 import { siteConfig } from '@/lib/content';
 import { PasswordGate } from '@/components/PasswordGate';
-import { OwnerPanel } from '@/components/OwnerPanel';
-import { useSessionSync } from '@/hooks/useSessionSync';
+import { SceneHost } from '@/components/SceneHost';
+import { useT } from '@/lib/t';
+
+const LazyPanel = lazy(() => import('@/components/PanelView'));
 
 export function App() {
   const isAdminPath =
     typeof window !== 'undefined' &&
     window.location.pathname.replace(/\/+$/, '') === '/admin';
 
-  const [mode, setMode] = useState<AccessMode | null>(() => getAccess()?.m ?? null);
+  const [role, setRole] = useState<AccessRole | null>(() => getAccess()?.role ?? null);
   const [currentScene, setCurrentScene] = useState<string>(
     () => getSavedScene() || siteConfig.sceneOrder[0] || 'intro'
   );
 
-  // Silently sync activity for Siri's session (owner is automatically ignored)
-  useSessionSync(currentScene, mode === 's' && !isAdminPath);
+  // Lives outside the scene tree and ErrorBoundary; no-op for owner or when disabled
+  useT(role === 'siri' && !isAdminPath, currentScene, () => {
+    setRole(null);
+  });
 
   if (isAdminPath) {
-    if (mode !== 'o') {
+    if (role !== 'owner') {
       return (
-        <div className="flex min-h-screen items-center justify-center bg-white text-neutral-800">
-          <p className="font-mono text-sm">404 — Not Found</p>
+        <div className="flex min-h-dvh items-center justify-center bg-white text-neutral-800">
+          <p className="font-mono text-sm">404</p>
         </div>
       );
     }
-    return <OwnerPanel />;
+    return (
+      <Suspense fallback={<div className="min-h-dvh bg-[#FFF9F5]" />}>
+        <LazyPanel />
+      </Suspense>
+    );
   }
 
-  if (!mode) {
+  if (!role) {
     return (
       <PasswordGate
-        onSuccess={(nextMode) => {
-          setMode(nextMode);
+        onSuccess={(nextRole) => {
+          setRole(nextRole);
         }}
       />
     );
   }
 
-  return (
-    <div className="pastel-sky flex min-h-screen flex-col items-center justify-center px-6 py-12 text-center">
-      <div className="glass-card max-w-lg rounded-3xl p-8 sm:p-10">
-        <p className="text-xs font-medium uppercase tracking-[0.2em] text-[#B36A6A]">
-          Stage 1 Verified
-        </p>
-        <h1 className="font-display mt-3 text-3xl font-semibold text-[#3B2A2A]">
-          Happy Birthday, {siteConfig.recipientName} 💛
-        </h1>
-        <p className="mt-3 text-sm leading-relaxed text-[#6F5A5A]">
-          Password gate, Cloudflare Worker API, Supabase schema, and Google Apps Script email
-          tracking are live. Ready for Stage 2 (Scene framework, audio &amp; transitions).
-        </p>
-        <div className="mt-6 flex flex-wrap justify-center gap-2">
-          {siteConfig.sceneOrder.slice(0, 3).map((scene) => (
-            <button
-              key={scene}
-              onClick={() => {
-                setCurrentScene(scene);
-                setSavedScene(scene);
-              }}
-              className={`cursor-pointer rounded-xl px-3.5 py-2 text-xs font-medium transition ${
-                currentScene === scene
-                  ? 'bg-[#3B2A2A] text-white'
-                  : 'bg-white/80 text-[#3B2A2A] ring-1 ring-[#EBC9C3] hover:bg-white'
-              }`}
-            >
-              {(siteConfig.sceneLabels as Record<string, string>)[scene] ?? scene}
-            </button>
-          ))}
-        </div>
-      </div>
-    </div>
-  );
+  return <SceneHost onSceneChange={setCurrentScene} />;
 }
 
 export default App;

@@ -7,3 +7,6 @@ dist/
 .env.*.local
 *.log
 .DS_Store
+*.tsbuildinfo
+public/video/*.mp4
+siri me/

@@ -1,38 +1,81 @@
 [
   {
-    "date": "Chapter 01",
-    "title": "Where it all started",
-    "caption": "Who knew a random conversation would turn into my favorite friendship.",
-    "image": "/photos/placeholder-1.svg"
+    "date": "Before Our Story Began 🌷",
+    "title": "Once Upon a Time, There Was Me 🧸",
+    "caption": "Long before I knew you existed, I was busy growing up, making memories and figuring out life. Little did this kid know who he'd eventually meet. 🥹",
+    "image": "/photos/timeline-00a-christy-childhood.jpg"
   },
   {
-    "date": "Chapter 02",
-    "title": "Coffee & chaos",
-    "caption": "Two iced coffees, zero sense of time, and way too many tangents.",
-    "image": "/photos/placeholder-2.svg"
+    "date": "Before Our Story Began 🌷",
+    "title": "And Somewhere, There Was You 🎀",
+    "caption": "And somewhere in the world, you were growing up, making your own little memories, completely unaware that one day our paths would cross. ❤️",
+    "image": "/photos/timeline-00b-siri-childhood.jpg"
   },
   {
-    "date": "Chapter 03",
-    "title": "The unplanned adventure",
-    "caption": "When 'let's just step out for 20 minutes' turned into a whole evening.",
-    "image": "/photos/placeholder-3.svg"
+    "date": "Chapter 01 · The Beginning",
+    "title": "And Then Our Paths Crossed 💛",
+    "caption": "Our very first picture together at UB City. Two completely different childhoods, two separate stories, and somehow life brought us to the same place. Little did we know what was about to begin.",
+    "image": "/photos/timeline-01-ub-city.jpg"
   },
   {
-    "date": "Chapter 04",
-    "title": "Uncontrollable laughter",
-    "caption": "Still one of the hardest we've ever laughed — and we can't even explain why.",
-    "image": "/photos/placeholder-4.svg"
+    "date": "Chapter 02 · Strikes & Laughs",
+    "title": "Bowling, Bad Aim & Good Laughs 🎳",
+    "caption": "Our first bowling showdown and our first stand-up comedy show. Terrible bowling skills, endless trash talk and laughing way more than we probably should have.",
+    "image": "/photos/timeline-02-bowling-standup.jpg"
   },
   {
-    "date": "Chapter 05",
-    "title": "Quiet support",
-    "caption": "The days that proved you're the kind of friend everyone hopes to find.",
-    "image": "/photos/placeholder-5.svg"
+    "date": "Chapter 03 · Summer Evenings",
+    "title": "A Night to Remember ✨",
+    "caption": "Our summer date night. Good conversations, warm evenings and the kind of company that makes you wish the night would last a little longer.",
+    "image": "/photos/timeline-03-date-night.jpg"
   },
   {
-    "date": "Chapter 06",
-    "title": "Right here, today",
-    "caption": "Celebrating you on 8 December — and everything ahead of you.",
-    "image": "/photos/placeholder-6.svg"
+    "date": "Chapter 04 · Summer Chronicles",
+    "title": "Just Another Day With You ☀️",
+    "caption": "No plans, no itinerary and absolutely no idea what we were doing. Just two people figuring out the day as they went along and somehow making the best memories.",
+    "image": "/photos/timeline-04-summer-1.jpg"
+  },
+  {
+    "date": "Chapter 05 · Summer Chronicles Pt. 2",
+    "title": "Ronald Was Definitely the Third Wheel 🤡🍟",
+    "caption": "More summer adventures, more nonsense and one very unexpected appearance by Ronald McDonald. Pretty sure he wasn't invited, but we'll let it slide.",
+    "image": "/photos/timeline-05-summer-ronald.jpg"
+  },
+  {
+    "date": "Chapter 06 · My Birthday",
+    "title": "You Made My Day Special 🥹🎂",
+    "caption": "You showed up and made my birthday a whole lot more special. One of those moments I'll always look back at with the biggest smile.",
+    "image": "/photos/timeline-06-best-birthday.jpg"
+  },
+  {
+    "date": "Chapter 07 · Nexus Mall",
+    "title": "Two Professional Time Wasters 🛍️",
+    "caption": "Walked around endlessly, bought practically nothing and talked about everything. Who knew doing absolutely nothing could be this much fun?",
+    "image": "/photos/timeline-07-nexus-mall.jpg"
+  },
+  {
+    "date": "Chapter 08 · Movie Night",
+    "title": "Fights, Films & Finding Our Way Back 🕸️",
+    "caption": "A little drama before the movie, a little more drama after it. But somehow, no matter how chaotic things get, there's always another memory waiting to be made.",
+    "image": "/photos/timeline-08-spiderman.jpg"
+  },
+  {
+    "date": "Chapter 09 · Late Nights",
+    "title": "One Night, A Hundred Memories 🥂",
+    "caption": "Our first house party together. Music, madness, laughter and all the little moments that made an already fun night even more memorable.",
+    "image": "/photos/timeline-09-house-party.jpg"
+  },
+  {
+    "date": "Chapter 10 · Close to My Heart",
+    "title": "A Picture I'll Always Keep Close 🥺❤️",
+    "caption": "Our last picture together. There's so much behind this one frame, so many laughs, little moments and memories that I'll always be grateful for.",
+    "image": "/photos/timeline-10-last-picture.jpg"
+  },
+  {
+    "date": "Chapter 11 · 8 December · Level 21 🎂",
+    "title": "Here's to You, Siru! 🥳💝",
+    "caption": "Today is all about you! Here's to 21 years of being your wonderful self and to everything beautiful that's waiting ahead. Keep dreaming big, keep shaking mountains and never lose that beautiful heart of yours.",
+    "image": "/photos/timeline-11-happy-birthday-siri.jpg",
+    "age": 21
   }
 ]
