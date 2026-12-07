@@ -11,15 +11,32 @@ export interface ReplayEventRow {
   data: Record<string, unknown>;
 }
 
+interface SceneSnapshot {
+  balloonsPopped: number;
+  cakeStage: 'lit' | 'blown' | 'cut';
+  activePhoto: string | null;
+  jokeId: string | null;
+  ferreroOpen: boolean;
+  ferreroEaten: number;
+  videoPlaying: boolean;
+  videoPos: number;
+  videoDur: number;
+  videoFs: boolean;
+  wishesCount: number;
+  activeStar: string | null;
+  calledMe: boolean;
+}
+
 interface ReplayFrame {
-  tMs: number; // ms since visit start
+  tMs: number;
   scene: string;
-  x: number; // 0..100
-  y: number; // 0..100
-  sy: number; // scroll 0..100
+  x: number;
+  y: number;
+  sy: number;
   clickLabel?: string;
   eventText?: string;
   isClick?: boolean;
+  state: SceneSnapshot;
 }
 
 const LABELS = siteConfig.sceneLabels as Record<string, string>;
@@ -43,6 +60,247 @@ function fmtMs(ms: number): string {
   return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
 }
 
+function fmtSec(sec: number): string {
+  const s = Math.max(0, Math.floor(sec));
+  return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+}
+
+const INITIAL_STATE: SceneSnapshot = {
+  balloonsPopped: 0,
+  cakeStage: 'lit',
+  activePhoto: null,
+  jokeId: null,
+  ferreroOpen: false,
+  ferreroEaten: 0,
+  videoPlaying: false,
+  videoPos: 0,
+  videoDur: 0,
+  videoFs: false,
+  wishesCount: 0,
+  activeStar: null,
+  calledMe: false,
+};
+
+function SceneStageVisual({
+  scene,
+  sy,
+  state,
+}: {
+  scene: string;
+  sy: number;
+  state: SceneSnapshot;
+}) {
+  switch (scene) {
+    case 'intro':
+      return (
+        <div className="flex h-full flex-col items-center justify-center px-6 text-center">
+          <div className="rounded-2xl bg-white/10 px-5 py-4 ring-1 ring-white/15 backdrop-blur-sm">
+            <div className="font-display text-lg font-semibold">Happy Birthday, Siri 💛</div>
+            <div className="mt-1 inline-block rounded-full bg-white/15 px-3 py-0.5 text-[10px] text-[#F4DFB0]">
+              Chapter 21 ✨
+            </div>
+            <div className="mt-3 flex justify-center gap-2">
+              <span className="rounded-full bg-[#E697A6]/80 px-3 py-1 text-[10px] text-white">
+                Yes 💛
+              </span>
+              <span className="rounded-full bg-white/15 px-3 py-1 text-[10px]">Tap to begin</span>
+            </div>
+          </div>
+        </div>
+      );
+
+    case 'balloons':
+    case 'minigame':
+      return (
+        <div className="relative flex h-full flex-col items-center justify-between px-4 py-4">
+          <div className="text-center">
+            <div className="font-display text-sm font-semibold">
+              {scene === 'minigame' ? 'Balloon Mini-Game 🎈' : 'Pop a few balloons 🎈'}
+            </div>
+            <div className="mt-1 inline-block rounded-full bg-white/80 px-2.5 py-0.5 text-[10px] text-[#8A5A44]">
+              Popped {state.balloonsPopped}/21
+            </div>
+          </div>
+          <div className="flex gap-3 text-xl opacity-85">
+            <span>🎈</span>
+            <span className="-mt-3">🎈</span>
+            <span>🎈</span>
+            <span className="-mt-2">🎈</span>
+          </div>
+          <div className="rounded-full bg-gradient-to-r from-[#E697A6] to-[#E6BC7B] px-4 py-1 text-[10px] text-white">
+            Continue →
+          </div>
+        </div>
+      );
+
+    case 'cake':
+      return (
+        <div className="flex h-full flex-col items-center justify-center gap-2 px-4 text-center">
+          <div className="text-4xl">
+            {state.cakeStage === 'lit' ? '🎂🕯️' : state.cakeStage === 'blown' ? '🎂💨' : '🍰🎉'}
+          </div>
+          <div className="font-display text-sm font-semibold">
+            {state.cakeStage === 'lit'
+              ? 'Candles Lit'
+              : state.cakeStage === 'blown'
+                ? 'Candles Blown Out!'
+                : 'Cake Cut!'}
+          </div>
+          <div className="rounded-full bg-white/15 px-3 py-1 text-[10px] text-[#F4DFB0]">
+            {state.cakeStage === 'lit'
+              ? 'Hold to blow / Mic'
+              : state.cakeStage === 'blown'
+                ? 'Cut the Cake 🍰'
+                : 'Continue →'}
+          </div>
+        </div>
+      );
+
+    case 'timeline':
+      return (
+        <div className="flex h-full flex-col items-center justify-center px-5 text-center">
+          <div className="font-display text-xs font-semibold opacity-80">Our Story · Timeline</div>
+          <div
+            className="mt-2 w-full max-w-[190px] space-y-1.5 transition-transform duration-150"
+            style={{ transform: `translateY(${(50 - sy) * 0.25}px)` }}
+          >
+            {[0, 1, 2].map((i) => (
+              <div
+                key={i}
+                className="flex items-center gap-2 rounded-xl bg-white/85 p-2 text-left shadow-xs ring-1 ring-[#F2DDD7]"
+              >
+                <div className="h-7 w-9 shrink-0 rounded-md bg-[#F7C8D0]/50" />
+                <div className="min-w-0 flex-1">
+                  <div className="h-1.5 w-3/4 rounded bg-[#3B2A2A]/25" />
+                  <div className="mt-1 h-1.5 w-1/2 rounded bg-[#3B2A2A]/15" />
+                </div>
+              </div>
+            ))}
+          </div>
+          {state.activePhoto && (
+            <div className="mt-2 rounded-full bg-[#3B2A2A] px-3 py-0.5 text-[10px] text-white">
+              Viewing photo: {state.activePhoto}
+            </div>
+          )}
+        </div>
+      );
+
+    case 'jokes':
+      return (
+        <div className="flex h-full flex-col items-center justify-center px-5 text-center">
+          <div className="w-full max-w-[210px] rounded-2xl bg-white/85 p-4 shadow-sm ring-1 ring-[#F2DDD7]">
+            <div className="font-display text-xs font-semibold text-[#3B2A2A]">
+              Our Inside Jokes
+            </div>
+            <div className="mt-2 rounded-xl bg-[#FFF9F5] px-3 py-4 text-[11px] text-[#6F5A5A] ring-1 ring-[#F2DDD7]">
+              {state.jokeId ? `Viewing ${state.jokeId}` : 'Slideshow Card'}
+            </div>
+            <div className="mt-2 flex justify-between text-[9px] text-[#8A5A44]">
+              <span>← Prev</span>
+              <span>Next →</span>
+            </div>
+          </div>
+        </div>
+      );
+
+    case 'letter':
+      return (
+        <div className="flex h-full flex-col items-center justify-center gap-2 px-5 text-center">
+          <div className="w-full max-w-[210px] rounded-2xl bg-[#FFFBF4] p-3.5 text-left shadow-sm ring-1 ring-[#E8D7C3]">
+            <div className="font-hand text-sm font-bold text-[#8A4B5A]">Hello Siru! ❤️🥺</div>
+            <div className="mt-1.5 space-y-1">
+              <div className="h-1.5 w-full rounded bg-[#3B2A2A]/20" />
+              <div className="h-1.5 w-5/6 rounded bg-[#3B2A2A]/20" />
+              <div className="h-1.5 w-2/3 rounded bg-[#3B2A2A]/20" />
+            </div>
+          </div>
+          {state.ferreroOpen && (
+            <div className="rounded-full bg-[#FFF3D6] px-3 py-0.5 text-[10px] font-medium text-[#9C6B21]">
+              🍫 Ferrero Box opened · {state.ferreroEaten}/16 eaten
+            </div>
+          )}
+        </div>
+      );
+
+    case 'video': {
+      const pct = state.videoDur > 0 ? Math.min(100, (state.videoPos / state.videoDur) * 100) : 0;
+      return (
+        <div className="flex h-full flex-col items-center justify-center px-4">
+          <div className="relative flex aspect-[9/14] h-[78%] flex-col justify-between overflow-hidden rounded-2xl bg-black/85 p-3 ring-1 ring-white/20">
+            <div className="flex items-center justify-between text-[9px] text-white/70">
+              <span>{state.videoPlaying ? '▶ Playing' : '⏸ Paused'}</span>
+              {state.videoFs && <span className="rounded bg-white/15 px-1.5">Fullscreen</span>}
+            </div>
+            <div className="text-center text-2xl">{state.videoPlaying ? '🎬' : '⏸️'}</div>
+            <div className="space-y-1">
+              <div className="h-1.5 w-full overflow-hidden rounded-full bg-white/20">
+                <div
+                  className="h-full rounded-full bg-[#E7B971] transition-all duration-150"
+                  style={{ width: `${pct}%` }}
+                />
+              </div>
+              <div className="flex justify-between font-mono text-[9px] text-white/80">
+                <span>{fmtSec(state.videoPos)}</span>
+                <span>{state.videoDur > 0 ? fmtSec(state.videoDur) : '--:--'}</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      );
+    }
+
+    case 'wishes':
+      return (
+        <div className="flex h-full flex-col items-center justify-center gap-2 px-4 text-center">
+          <div className="text-3xl">🫙✨</div>
+          <div className="font-display text-sm font-semibold">The Wish Jar</div>
+          <div className="rounded-full bg-white/15 px-3 py-0.5 text-[10px] text-[#F4DFB0]">
+            {state.wishesCount} wish{state.wishesCount === 1 ? '' : 'es'} glowing
+          </div>
+        </div>
+      );
+
+    case 'starmap':
+      return (
+        <div className="flex h-full flex-col items-center justify-center gap-2 px-4 text-center">
+          <div className="flex h-24 w-24 items-center justify-center rounded-full border border-white/20 bg-white/5 text-xl">
+            ✨🌌
+          </div>
+          <div className="font-display text-xs font-semibold">28 May 2026 · Bengaluru Sky</div>
+          {state.activeStar && (
+            <div className="rounded-full bg-[#F4DFB0] px-2.5 py-0.5 text-[10px] font-semibold text-[#090B1A]">
+              ✦ {state.activeStar}
+            </div>
+          )}
+        </div>
+      );
+
+    case 'finale':
+      return (
+        <div className="flex h-full flex-col items-center justify-center gap-2 px-4 text-center">
+          <div className="font-display text-base font-semibold">Happy 21st, Siri 💛</div>
+          <div className="flex flex-wrap justify-center gap-1.5 text-[9px]">
+            <span className="rounded-full bg-white/15 px-2.5 py-0.5">Replay</span>
+            <span className="rounded-full bg-[#E697A6]/80 px-2.5 py-0.5">Balloon Game</span>
+            <span className="rounded-full bg-white/15 px-2.5 py-0.5">Letter</span>
+          </div>
+          <div
+            className={`rounded-full px-3 py-1 text-[10px] ${
+              state.calledMe
+                ? 'bg-[#E7B971] font-semibold text-[#0D0C1D]'
+                : 'bg-[#F4DFB0]/15 text-[#F7DFC4] ring-1 ring-[#E7B971]/40'
+            }`}
+          >
+            📞 {state.calledMe ? 'Tapped Call Me!' : 'Call me (if you want to)'}
+          </div>
+        </div>
+      );
+
+    default:
+      return null;
+  }
+}
+
 export function VisitReplayPlayer({
   startedAt,
   deviceType,
@@ -61,7 +319,6 @@ export function VisitReplayPlayer({
   const rafRef = useRef(0);
   const lastTickRef = useRef(0);
 
-  // Build chronologically sorted replay timeline from pointer batches, clicks, and all semantic events
   const { frames, totalMs, clicksCount, pointerCount } = useMemo(() => {
     const tStart = Date.parse(startedAt) || (events[0] ? Date.parse(events[0].ts) : Date.now());
     const list: ReplayFrame[] = [];
@@ -71,16 +328,59 @@ export function VisitReplayPlayer({
     let lastSy = 0;
     let clicks = 0;
     let ptrs = 0;
+    let snap: SceneSnapshot = { ...INITIAL_STATE };
 
     const sorted = [...events].sort((a, b) => Date.parse(a.ts) - Date.parse(b.ts));
 
     for (const ev of sorted) {
       if (ev.scene) curScene = ev.scene;
       const evMs = Math.max(0, Date.parse(ev.ts) - tStart);
+      const d = ev.data ?? {};
 
-      if (ev.type === EC.PTR_BATCH && Array.isArray(ev.data?.pts)) {
-        const base = typeof ev.data.t0 === 'number' ? ev.data.t0 - tStart : evMs;
-        for (const pt of ev.data.pts as unknown[]) {
+      // Update live UI state snapshot from each semantic event
+      if (ev.type === EC.BALLOON_POP) {
+        snap = { ...snap, balloonsPopped: Number(d.n ?? snap.balloonsPopped + 1) };
+      } else if (ev.type === EC.BLOW_OUT) {
+        snap = { ...snap, cakeStage: 'blown' };
+      } else if (ev.type === EC.CAKE_CUT) {
+        snap = { ...snap, cakeStage: 'cut' };
+      } else if (ev.type === EC.PHOTO_OPEN) {
+        snap = { ...snap, activePhoto: String(d.title ?? `#${String(d.idx ?? '')}`) };
+      } else if (ev.type === EC.PHOTO_CLOSE) {
+        snap = { ...snap, activePhoto: null };
+      } else if (ev.type === EC.JOKE_REVEAL) {
+        snap = { ...snap, jokeId: String(d.id ?? '') };
+      } else if (ev.type === EC.FERRERO_OPEN) {
+        snap = { ...snap, ferreroOpen: true };
+      } else if (ev.type === EC.FERRERO_EAT) {
+        snap = { ...snap, ferreroOpen: true, ferreroEaten: snap.ferreroEaten + 1 };
+      } else if (ev.type === EC.VID_PLAY) {
+        snap = {
+          ...snap,
+          videoPlaying: true,
+          videoPos: Number(d.pos ?? snap.videoPos),
+          videoDur: Number(d.dur ?? snap.videoDur) || snap.videoDur,
+        };
+      } else if (ev.type === EC.VID_PAUSE) {
+        snap = { ...snap, videoPlaying: false, videoPos: Number(d.pos ?? snap.videoPos) };
+      } else if (ev.type === EC.VID_SEEK) {
+        snap = { ...snap, videoPos: Number(d.to ?? snap.videoPos) };
+      } else if (ev.type === EC.VID_END) {
+        const dur = Number(d.dur ?? snap.videoDur) || snap.videoDur;
+        snap = { ...snap, videoPlaying: false, videoPos: dur, videoDur: dur };
+      } else if (ev.type === EC.VID_FS) {
+        snap = { ...snap, videoFs: Boolean(d.on) };
+      } else if (ev.type === EC.WISH_SENT) {
+        snap = { ...snap, wishesCount: Number(d.count ?? snap.wishesCount + 1) };
+      } else if (ev.type === EC.STAR_HOVER) {
+        snap = { ...snap, activeStar: String(d.name ?? '') };
+      } else if (ev.type === EC.FINALE_CALL) {
+        snap = { ...snap, calledMe: true };
+      }
+
+      if (ev.type === EC.PTR_BATCH && Array.isArray(d.pts)) {
+        const base = typeof d.t0 === 'number' ? d.t0 - tStart : evMs;
+        for (const pt of d.pts as unknown[]) {
           if (Array.isArray(pt) && pt.length >= 3) {
             const dt = Number(pt[0]) || 0;
             const x = Number(pt[1]) || 50;
@@ -96,6 +396,7 @@ export function VisitReplayPlayer({
               x,
               y,
               sy,
+              state: snap,
             });
           }
         }
@@ -103,10 +404,10 @@ export function VisitReplayPlayer({
       }
 
       if (ev.type === EC.BTN_CLICK) {
-        const x = typeof ev.data?.x === 'number' ? ev.data.x : lastX;
-        const y = typeof ev.data?.y === 'number' ? ev.data.y : lastY;
-        const sy = typeof ev.data?.sy === 'number' ? ev.data.sy : lastSy;
-        const label = String(ev.data?.label ?? 'Button');
+        const x = typeof d.x === 'number' ? d.x : lastX;
+        const y = typeof d.y === 'number' ? d.y : lastY;
+        const sy = typeof d.sy === 'number' ? d.sy : lastSy;
+        const label = String(d.label ?? 'Button');
         lastX = x;
         lastY = y;
         lastSy = sy;
@@ -120,6 +421,7 @@ export function VisitReplayPlayer({
           isClick: true,
           clickLabel: label,
           eventText: `Clicked "${label}"`,
+          state: snap,
         });
         continue;
       }
@@ -133,6 +435,7 @@ export function VisitReplayPlayer({
         y: lastY,
         sy: lastSy,
         eventText: decodeEvent(ev),
+        state: snap,
       });
     }
 
@@ -141,13 +444,11 @@ export function VisitReplayPlayer({
     return { frames: list, totalMs: maxT, clicksCount: clicks, pointerCount: ptrs };
   }, [decodeEvent, events, startedAt]);
 
-  // Reset playhead when switching visits
   useEffect(() => {
     setPlaying(false);
     setPlayheadMs(0);
   }, [startedAt, events]);
 
-  // Playback loop
   useEffect(() => {
     if (!playing) return;
     lastTickRef.current = performance.now();
@@ -170,7 +471,6 @@ export function VisitReplayPlayer({
     return () => cancelAnimationFrame(rafRef.current);
   }, [playing, speed, totalMs]);
 
-  // Compute current interpolated state at playheadMs
   const currentState = useMemo(() => {
     if (frames.length === 0) {
       return {
@@ -178,6 +478,7 @@ export function VisitReplayPlayer({
         x: 50,
         y: 50,
         sy: 0,
+        state: INITIAL_STATE,
         trail: [] as Array<{ x: number; y: number }>,
         recentClick: null as ReplayFrame | null,
         recentEvents: [] as ReplayFrame[],
@@ -196,7 +497,6 @@ export function VisitReplayPlayer({
     let y = cur.y;
     let sy = cur.sy;
 
-    // Smooth linear interpolation between adjacent pointer frames
     if (next && next.scene === cur.scene && next.tMs > cur.tMs && next.tMs - cur.tMs < 2500) {
       const frac = Math.max(0, Math.min(1, (playheadMs - cur.tMs) / (next.tMs - cur.tMs)));
       x = cur.x + (next.x - cur.x) * frac;
@@ -204,7 +504,17 @@ export function VisitReplayPlayer({
       sy = cur.sy + (next.sy - cur.sy) * frac;
     }
 
-    // Recent cursor trail (last 16 points in the same scene)
+    // Advance videoPos smoothly while videoPlaying is true
+    let liveState = cur.state;
+    if (cur.scene === 'video' && cur.state.videoPlaying) {
+      const elapsedSec = Math.max(0, (playheadMs - cur.tMs) / 1000);
+      const nextPos =
+        cur.state.videoDur > 0
+          ? Math.min(cur.state.videoDur, cur.state.videoPos + elapsedSec)
+          : cur.state.videoPos + elapsedSec;
+      liveState = { ...cur.state, videoPos: nextPos };
+    }
+
     const trail: Array<{ x: number; y: number }> = [];
     for (let i = Math.max(0, idx - 16); i <= idx; i++) {
       if (frames[i].scene === cur.scene) {
@@ -213,7 +523,6 @@ export function VisitReplayPlayer({
     }
     trail.push({ x, y });
 
-    // Most recent click within 1.8 seconds (in replay time)
     let recentClick: ReplayFrame | null = null;
     for (let i = idx; i >= 0; i--) {
       if (playheadMs - frames[i].tMs > 1800) break;
@@ -223,15 +532,14 @@ export function VisitReplayPlayer({
       }
     }
 
-    // Last 5 semantic events up to playhead
     const recentEvents: ReplayFrame[] = [];
-    for (let i = idx; i >= 0 && recentEvents.length < 5; i--) {
+    for (let i = idx; i >= 0 && recentEvents.length < 6; i--) {
       if (frames[i].eventText) {
         recentEvents.push(frames[i]);
       }
     }
 
-    return { scene: cur.scene, x, y, sy, trail, recentClick, recentEvents };
+    return { scene: cur.scene, x, y, sy, state: liveState, trail, recentClick, recentEvents };
   }, [frames, playheadMs]);
 
   const theme = SCENE_THEMES[currentState.scene] ?? SCENE_THEMES.intro;
@@ -274,22 +582,30 @@ export function VisitReplayPlayer({
         </p>
       ) : (
         <div className="grid gap-4 lg:grid-cols-[1fr_280px]">
-          {/* Simulated Viewport Stage */}
           <div className="flex flex-col items-center">
             <div
               className={`relative w-full overflow-hidden rounded-2xl bg-gradient-to-br ${theme.bg} ${theme.fg} shadow-inner ring-1 ring-black/10 ${
-                isPhone ? 'aspect-[9/14] max-w-[260px]' : 'aspect-[16/10]'
+                isPhone ? 'aspect-[9/14] max-w-[270px]' : 'aspect-[16/10]'
               }`}
             >
               {/* Simulated scene header */}
-              <div className="pointer-events-none flex items-center justify-between border-b border-current/10 px-3 py-2 text-[11px] opacity-85">
+              <div className="pointer-events-none relative z-10 flex items-center justify-between border-b border-current/10 px-3 py-2 text-[11px] opacity-90">
                 <span className="font-semibold">
                   {LABELS[currentState.scene] ?? currentState.scene}
                 </span>
                 <span className="font-mono opacity-75">Scroll {Math.round(currentState.sy)}%</span>
               </div>
 
-              {/* Subtle right-edge scroll bar indicator */}
+              {/* Live Scene Visual Stage (video player, cake, balloons, letter, stars, etc.) */}
+              <div className="pointer-events-none absolute inset-x-0 bottom-0 top-8">
+                <SceneStageVisual
+                  scene={currentState.scene}
+                  sy={currentState.sy}
+                  state={currentState.state}
+                />
+              </div>
+
+              {/* Right-edge scroll bar indicator */}
               <div className="pointer-events-none absolute bottom-2 right-1.5 top-9 w-1 rounded-full bg-current/10">
                 <div
                   className="w-full rounded-full bg-current/45 transition-all duration-150"
@@ -302,7 +618,7 @@ export function VisitReplayPlayer({
 
               {/* SVG Cursor Trail */}
               <svg
-                className="pointer-events-none absolute inset-0 h-full w-full"
+                className="pointer-events-none absolute inset-0 z-20 h-full w-full"
                 viewBox="0 0 100 100"
                 preserveAspectRatio="none"
               >
@@ -311,7 +627,7 @@ export function VisitReplayPlayer({
                     fill="none"
                     stroke={theme.accent}
                     strokeWidth="0.7"
-                    strokeOpacity="0.6"
+                    strokeOpacity="0.65"
                     strokeLinecap="round"
                     strokeLinejoin="round"
                     points={currentState.trail.map((p) => `${p.x},${p.y}`).join(' ')}
@@ -322,7 +638,7 @@ export function VisitReplayPlayer({
               {/* Click Ripple + Button Label */}
               {currentState.recentClick && (
                 <div
-                  className="pointer-events-none absolute -translate-x-1/2 -translate-y-1/2"
+                  className="pointer-events-none absolute z-30 -translate-x-1/2 -translate-y-1/2"
                   style={{
                     left: `${currentState.recentClick.x}%`,
                     top: `${currentState.recentClick.y}%`,
@@ -337,11 +653,11 @@ export function VisitReplayPlayer({
 
               {/* Live Animated Cursor / Finger */}
               <div
-                className="pointer-events-none absolute -translate-x-1/2 -translate-y-1/2 transition-all duration-75"
+                className="pointer-events-none absolute z-30 -translate-x-1/2 -translate-y-1/2 transition-all duration-75"
                 style={{ left: `${currentState.x}%`, top: `${currentState.y}%` }}
               >
                 {isPhone ? (
-                  <div className="h-5 w-5 rounded-full border-2 border-white bg-[#E697A6]/80 shadow-md" />
+                  <div className="h-5 w-5 rounded-full border-2 border-white bg-[#E697A6]/85 shadow-md" />
                 ) : (
                   <MousePointer2 className="h-5 w-5 fill-[#E697A6] text-white drop-shadow" />
                 )}
