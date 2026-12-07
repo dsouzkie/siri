@@ -16,7 +16,6 @@ const MAX_Q = 1000;
 const BASE_FLUSH_MS = 10_000;
 const MAX_BACKOFF_MS = 120_000;
 const IDLE_MS = 30_000;
-const HIDE_CLOSE_MS = 30_000;
 const SESSION_TIMEOUT_MS = 10 * 60_000; // 10 minutes of inactivity (excluding video/letter playback)
 const PTR_SAMPLE_MS = 160;
 const PTR_MAX_PTS = 18;
@@ -307,15 +306,7 @@ async function flushBatch(): Promise<void> {
     });
 
     if (res.status === 200) {
-      try {
-        const data = (await res.json()) as { ended?: boolean };
-        if (data?.ended) {
-          currentId = null;
-          await startOrResume(true);
-        }
-      } catch {
-        // ignore
-      }
+      // Never auto-start a new visit mid-session; a new visit only starts on password entry
       backoffMs = BASE_FLUSH_MS;
     } else if (res.ok) {
       queue.splice(0, batch.length);
@@ -425,29 +416,28 @@ const onVisibility = () => {
     if (!active) return;
     if (document.visibilityState === 'hidden') {
       hiddenSince = Date.now();
-      if (hideTimer !== null) window.clearTimeout(hideTimer);
-      hideTimer = window.setTimeout(() => {
-        if (document.visibilityState === 'hidden') {
-          sendEndBeacon();
-        }
-      }, HIDE_CLOSE_MS);
+      // Do NOT end visit on brief tab switches — wait for 10-min inactivity timeout or actual close
+      saveQueue();
     } else {
-      if (hideTimer !== null) {
-        window.clearTimeout(hideTimer);
-        hideTimer = null;
-      }
       if (hiddenSince !== null) {
-        const sec = Math.max(1, Math.round((Date.now() - hiddenSince) / 1000));
+        const elapsedMs = Date.now() - hiddenSince;
+        const sec = Math.max(1, Math.round(elapsedMs / 1000));
         hiddenSince = null;
-        if (closedSent) {
-          // Was hidden > 30s -> silently open a fresh record on return
-          closedSent = false;
+
+        if (!mediaPlaying && elapsedMs >= SESSION_TIMEOUT_MS) {
+          // Away for 10+ minutes -> end visit & require password for a fresh visit
+          sendEndBeacon();
+          getStore()?.removeItem(ID_KEY);
           currentId = null;
-          void startOrResume(true);
-        } else {
-          pushRaw(EC.HIDE, { sec }, currentScene);
-          pushRaw(EC.SHOW, undefined, currentScene);
+          clearAccess();
+          const cb = onTimeoutCb;
+          stopEngine();
+          cb?.();
+          return;
         }
+
+        pushRaw(EC.HIDE, { sec }, currentScene);
+        pushRaw(EC.SHOW, undefined, currentScene);
       }
       lastInteract = Date.now();
     }
@@ -456,9 +446,12 @@ const onVisibility = () => {
   }
 };
 
-const onPageHide = () => {
+const onPageHide = (e: Event) => {
   try {
     saveQueue();
+    if ('persisted' in e && (e as PageTransitionEvent).persisted) {
+      return;
+    }
     sendEndBeacon();
   } catch {
     // silent
