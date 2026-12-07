@@ -77,13 +77,13 @@ export function VideoScene({ onContinue }: SceneProps) {
   return (
     <div className="relative flex min-h-dvh w-full flex-col items-center justify-center bg-[#120D18] px-4 pb-[max(2.5rem,env(safe-area-inset-bottom))] pt-20 text-center text-[#FFF6F0] transition-colors duration-1000 sm:px-8 sm:py-16">
       <AnimatePresence mode="wait">
-        {showIntro ? (
+        {showIntro && (
           <motion.div
             key="video-intro"
             initial={{ opacity: 0, y: 18 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -14 }}
-            transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
+            transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
             className="mx-auto flex max-w-lg flex-col items-center space-y-6 rounded-3xl bg-white/5 px-7 py-10 shadow-2xl ring-1 ring-white/10 backdrop-blur-md sm:px-10 sm:py-12"
           >
             <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-[#E7B971]/15 text-[#F4DFB0] ring-1 ring-[#E7B971]/30">
@@ -103,8 +103,12 @@ export function VideoScene({ onContinue }: SceneProps) {
               type="button"
               onClick={() => {
                 setShowIntro(false);
+                setStarted(true);
                 audioManager.duck('video');
                 track(EC.VID_INTRO_START, undefined, 'video');
+                if (mode === 'direct' && videoRef.current) {
+                  void videoRef.current.play().catch(() => {});
+                }
               }}
               className="mt-2 inline-flex cursor-pointer items-center gap-2 rounded-full bg-gradient-to-r from-[#E697A6] via-[#E9A996] to-[#E6BC7B] px-8 py-3.5 text-sm font-medium text-white shadow-xl shadow-black/30 transition hover:scale-105 active:scale-95"
             >
@@ -112,14 +116,21 @@ export function VideoScene({ onContinue }: SceneProps) {
               Watch the video
             </button>
           </motion.div>
-        ) : (
-          <motion.div
-            key="video-player"
-            initial={{ opacity: 0, scale: 0.97 }}
-            animate={{ opacity: 1, scale: 1 }}
-            transition={{ duration: 0.6 }}
-            className="flex w-full max-w-4xl flex-col items-center space-y-5"
-          >
+        )}
+      </AnimatePresence>
+
+      {/* Keep video mounted behind intro so mobile pre-buffers immediately */}
+      <motion.div
+        key="video-player"
+        initial={false}
+        animate={{ opacity: showIntro ? 0 : 1, scale: showIntro ? 0.97 : 1 }}
+        transition={{ duration: 0.5 }}
+        className={
+          showIntro
+            ? 'pointer-events-none fixed h-0 w-0 overflow-hidden opacity-0'
+            : 'flex w-full max-w-4xl flex-col items-center space-y-5'
+        }
+      >
         <div
           ref={frameRef}
           style={{ aspectRatio }}
@@ -156,7 +167,7 @@ export function VideoScene({ onContinue }: SceneProps) {
                 ref={videoRef}
                 src={siteConfig.video.src}
                 poster={siteConfig.video.poster}
-                preload="metadata"
+                preload="auto"
                 playsInline
                 onPlay={() => {
                   setStarted(true);
@@ -318,8 +329,6 @@ export function VideoScene({ onContinue }: SceneProps) {
           </motion.div>
         )}
           </motion.div>
-        )}
-      </AnimatePresence>
     </div>
   );
 }
