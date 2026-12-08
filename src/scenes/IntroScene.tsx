@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
-import { Headphones, Laptop, Sparkles } from 'lucide-react';
+import { Eye, Headphones, Sparkles } from 'lucide-react';
 import { audioManager } from '@/lib/audio';
 import { siteConfig } from '@/lib/content';
 import { EC } from '@/lib/codes';
@@ -121,7 +121,7 @@ export function IntroScene({ onContinue }: SceneProps) {
 
       {!begun ? (
         <AnimatePresence mode="wait">
-          {/* Step 1: Laptop Check */}
+          {/* Step 1: Full Concentration Check */}
           {step === 'laptop' && (
             <motion.div
               key="step-laptop"
@@ -131,11 +131,11 @@ export function IntroScene({ onContinue }: SceneProps) {
               className="relative z-10 w-full max-w-md space-y-6 rounded-3xl bg-white/10 p-6 text-[#FFF5EE] shadow-2xl backdrop-blur-lg ring-1 ring-white/15 sm:p-8"
             >
               <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-white/15 text-[#F4DFB0]">
-                <Laptop className="h-7 w-7" />
+                <Eye className="h-7 w-7" />
               </div>
 
               <h2 className="font-display text-2xl font-semibold sm:text-3xl">
-                Are you seeing this on your laptop? 💻
+                Are you watching this with full concentration? 👀
               </h2>
 
               <div className="flex flex-wrap justify-center gap-3">
@@ -144,7 +144,7 @@ export function IntroScene({ onContinue }: SceneProps) {
                   onClick={() => {
                     audioManager.playSfx('chime');
                     setLaptopReply('yes');
-                    track(EC.INTRO_ANS, { q: 'laptop', ans: 'yes' }, 'intro');
+                    track(EC.INTRO_ANS, { q: 'concentration', ans: 'yes' }, 'intro');
                   }}
                   className="cursor-pointer rounded-full bg-gradient-to-r from-[#E697A6] to-[#E6BC7B] px-7 py-3 text-sm font-medium text-white shadow-md transition hover:scale-105"
                 >
@@ -155,7 +155,7 @@ export function IntroScene({ onContinue }: SceneProps) {
                   onClick={() => {
                     audioManager.playSfx('pop');
                     setLaptopReply('no');
-                    track(EC.INTRO_ANS, { q: 'laptop', ans: 'no' }, 'intro');
+                    track(EC.INTRO_ANS, { q: 'concentration', ans: 'no' }, 'intro');
                   }}
                   className="cursor-pointer rounded-full bg-white/15 px-7 py-3 text-sm font-medium text-[#FFF5EE] ring-1 ring-white/25 transition hover:bg-white/25"
                 >
@@ -171,7 +171,7 @@ export function IntroScene({ onContinue }: SceneProps) {
                     animate={{ opacity: 1, y: 0 }}
                     className="space-y-4 pt-2"
                   >
-                    <p className="font-hand text-3xl text-[#F4DFB0]">good work siri piri 👏💛</p>
+                    <p className="font-hand text-3xl text-[#F4DFB0]">good job siri piri 👏💛</p>
                     <button
                       type="button"
                       onClick={() => setStep('audio')}
@@ -191,7 +191,7 @@ export function IntroScene({ onContinue }: SceneProps) {
                     className="space-y-4 pt-2"
                   >
                     <p className="font-hand text-3xl text-[#F7C8D0]">
-                      stfu and open ur laptop da chut XD
+                      why da chuth, watch with full concentration bbg 😂
                     </p>
                     <button
                       type="button"
