@@ -58,6 +58,7 @@ interface OverviewPayload {
   wishes: Array<{ id: string; text: string; created_at: string }>;
   coupons: Array<{ id: string; coupon_id: string; redeemed_at: string }>;
   games: Array<{ id: string; score: number; created_at: string }>;
+  wrongPasswords?: Array<{ id: string; attempt: string; device: string; created_at: string }>;
 }
 
 interface VisitDetailPayload {
@@ -66,6 +67,7 @@ interface VisitDetailPayload {
   wishes: Array<{ id: string; text: string; created_at: string }>;
   coupons: Array<{ id: string; coupon_id: string; redeemed_at: string }>;
   games: Array<{ id: string; score: number; created_at: string }>;
+  wrongPasswords?: Array<{ id: string; attempt: string; device: string; created_at: string }>;
 }
 
 const LABELS = siteConfig.sceneLabels as Record<string, string>;
@@ -253,7 +255,7 @@ export function PanelView() {
   const [overview, setOverview] = useState<OverviewPayload | null>(null);
   const [visits, setVisits] = useState<VisitRow[]>([]);
   const [detail, setDetail] = useState<VisitDetailPayload | null>(null);
-  const [tab, setTab] = useState<'visits' | 'funnel' | 'wishes' | 'coupons' | 'game'>('visits');
+  const [tab, setTab] = useState<'visits' | 'funnel' | 'wishes' | 'game' | 'passwords'>('visits');
   const [feedFilter, setFeedFilter] = useState<'all' | 'buttons' | 'video' | 'nav' | 'interactions'>('all');
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -535,18 +537,29 @@ export function PanelView() {
 
         {/* Navigation Tabs */}
         <div className="flex flex-wrap gap-2 border-b border-[#F2DDD7] pb-3">
-          {(['visits', 'funnel', 'wishes', 'coupons', 'game'] as const).map((t) => (
+          {(
+            [
+              { id: 'visits', label: 'Visits' },
+              { id: 'funnel', label: 'Funnel' },
+              { id: 'wishes', label: 'Wishes' },
+              { id: 'game', label: 'Game' },
+              {
+                id: 'passwords',
+                label: `Wrong Passwords${overview?.wrongPasswords?.length ? ` (${overview.wrongPasswords.length})` : ''}`,
+              },
+            ] as const
+          ).map((t) => (
             <button
-              key={t}
+              key={t.id}
               type="button"
-              onClick={() => setTab(t)}
-              className={`cursor-pointer rounded-full px-4 py-1.5 text-xs font-medium capitalize transition ${
-                tab === t
+              onClick={() => setTab(t.id)}
+              className={`cursor-pointer rounded-full px-4 py-1.5 text-xs font-medium transition ${
+                tab === t.id
                   ? 'bg-[#3B2A2A] text-white'
                   : 'bg-white text-[#6F5A5A] ring-1 ring-[#EBC9C3] hover:bg-[#FFF1EA]'
               }`}
             >
-              {t}
+              {t.label}
             </button>
           ))}
         </div>
@@ -941,26 +954,39 @@ export function PanelView() {
           </section>
         )}
 
-        {/* Tab: Coupons */}
-        {tab === 'coupons' && overview && (
+        {/* Tab: Wrong Passwords */}
+        {tab === 'passwords' && overview && (
           <section className="rounded-2xl bg-white p-6 shadow-sm ring-1 ring-[#F2DDD7]">
             <h2 className="font-display mb-4 text-xl font-semibold">
-              Coupons Redeemed ({overview.coupons.length})
+              Wrong Password Attempts ({overview.wrongPasswords?.length ?? 0})
             </h2>
-            {overview.coupons.length === 0 ? (
-              <p className="text-sm text-[#6F5A5A]">No coupons redeemed yet.</p>
+            {!overview.wrongPasswords || overview.wrongPasswords.length === 0 ? (
+              <p className="text-sm text-[#6F5A5A]">No wrong password attempts logged yet.</p>
             ) : (
-              <ul className="space-y-2 text-sm">
-                {overview.coupons.map((c) => (
-                  <li
-                    key={c.id}
-                    className="flex justify-between rounded-xl bg-[#FFF9F5] px-4 py-3"
-                  >
-                    <span className="font-medium">{c.coupon_id}</span>
-                    <span className="text-xs text-[#8C7373]">{fmtIST(c.redeemed_at)}</span>
-                  </li>
-                ))}
-              </ul>
+              <div className="overflow-x-auto">
+                <table className="w-full text-left text-sm">
+                  <thead>
+                    <tr className="border-b border-[#F2DDD7] text-xs uppercase text-[#8C7373]">
+                      <th className="py-2 pr-4">Entered Password</th>
+                      <th className="py-2 pr-4">Device</th>
+                      <th className="py-2">Time (IST)</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-[#F8ECE8]">
+                    {overview.wrongPasswords.map((p) => (
+                      <tr key={p.id}>
+                        <td className="py-2.5 pr-4 font-mono font-medium text-[#B95B6A]">
+                          {p.attempt}
+                        </td>
+                        <td className="py-2.5 pr-4 text-xs text-[#6F5A5A]">{p.device || '—'}</td>
+                        <td className="py-2.5 whitespace-nowrap text-xs text-[#8C7373]">
+                          {fmtIST(p.created_at)}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
             )}
           </section>
         )}

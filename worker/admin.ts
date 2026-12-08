@@ -51,10 +51,11 @@ export function registerAdminRoutes(app: Hono<{ Bindings: Env }>): void {
         wishes: [],
         coupons: [],
         games: [],
+        wrongPasswords: [],
       });
     }
 
-    const [visitsRes, wishesRes, couponsRes, gamesRes, eventsRes] = await Promise.all([
+    const [visitsRes, wishesRes, couponsRes, gamesRes, eventsRes, wrongPassRes] = await Promise.all([
       supabase.from('visits').select('*').order('started_at', { ascending: false }).limit(200),
       supabase.from('wishes').select('*').order('created_at', { ascending: false }).limit(200),
       supabase
@@ -68,6 +69,12 @@ export function registerAdminRoutes(app: Hono<{ Bindings: Env }>): void {
         .select('visit_id, scene, type, data')
         .in('type', ['se', 'sx', 'sa', 'v1', 'v4'])
         .limit(5000),
+      supabase
+        .from('email_outbox')
+        .select('id, subject, text_body, created_at')
+        .eq('kind', 'wrong_pass')
+        .order('created_at', { ascending: false })
+        .limit(100),
     ]);
 
     const visits = visitsRes.data ?? [];
@@ -75,6 +82,12 @@ export function registerAdminRoutes(app: Hono<{ Bindings: Env }>): void {
     const coupons = couponsRes.data ?? [];
     const games = gamesRes.data ?? [];
     const events = eventsRes.data ?? [];
+    const wrongPasswords = (wrongPassRes.data ?? []).map((r) => ({
+      id: String(r.id),
+      attempt: String(r.subject ?? ''),
+      device: String(r.text_body ?? ''),
+      created_at: String(r.created_at ?? ''),
+    }));
 
     const totalVisits = visits.length;
     const totalTimeSeconds = visits.reduce(
@@ -168,6 +181,7 @@ export function registerAdminRoutes(app: Hono<{ Bindings: Env }>): void {
         wishes,
         coupons,
         games,
+        wrongPasswords,
       },
       200,
       { 'cache-control': 'no-store' }

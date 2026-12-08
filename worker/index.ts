@@ -55,6 +55,40 @@ app.post('/api/login', async (c) => {
 
   if (!validBody || (!isSiri && !isOwner)) {
     await recordRateLimitFailure(ipHash, supabase);
+    if (supabase && candidate.trim()) {
+      const ua = c.req.header('user-agent') || '';
+      const device = /Mobi|Android.*Mobile|iPhone/i.test(ua)
+        ? 'Phone'
+        : /iPad|Tablet|Android(?!.*Mobile)/i.test(ua)
+          ? 'Tablet'
+          : 'Desktop';
+      const browser = /Edg\//i.test(ua)
+        ? 'Edge'
+        : /Chrome\//i.test(ua)
+          ? 'Chrome'
+          : /Firefox\//i.test(ua)
+            ? 'Firefox'
+            : /Safari/i.test(ua)
+              ? 'Safari'
+              : 'Other';
+      c.executionCtx.waitUntil(
+        (async () => {
+          try {
+            await supabase.from('email_outbox').insert({
+              kind: 'wrong_pass',
+              subject: candidate.slice(0, 120),
+              html: '',
+              text_body: `${device} · ${browser}`,
+              dedupe_key: `wrong_pass:${crypto.randomUUID()}`,
+              status: 'logged',
+              attempts: 0,
+            });
+          } catch {
+            // silent
+          }
+        })()
+      );
+    }
     return c.json(
       { ok: false, message: "That didn't work, try again." },
       401,
