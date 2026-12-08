@@ -144,6 +144,65 @@ registerAdminRoutes(app);
 // Plain empty 404 for unknown /api routes (including /api/admin/* until Phase 5)
 app.all('/api/*', () => new Response(null, { status: 404 }));
 
+// Serve /video/* with full HTTP 206 Range support (required for smooth scrubbing/rewinding on mobile & desktop)
+app.get('/video/*', async (c) => {
+  const req = c.req.raw;
+  const cache = caches.default;
+  const cacheKey = new Request(c.req.url, { method: 'GET' });
+
+  // Cloudflare's edge Cache API natively serves 206 Partial Content for Range requests on cached objects
+  const cached = await cache.match(req);
+  if (cached) {
+    return cached;
+  }
+
+  const assetRes = await c.env.ASSETS.fetch(cacheKey);
+  if (!assetRes.ok) {
+    return assetRes;
+  }
+
+  const contentType = assetRes.headers.get('content-type') || 'video/mp4';
+  const buf = await assetRes.arrayBuffer();
+  const total = buf.byteLength;
+
+  // Populate edge cache with the full response so subsequent Range requests are served at edge speed
+  const fullHeaders = new Headers({
+    'content-type': contentType,
+    'content-length': String(total),
+    'accept-ranges': 'bytes',
+    'cache-control': 'public, max-age=604800',
+  });
+  c.executionCtx.waitUntil(cache.put(cacheKey, new Response(buf, { status: 200, headers: fullHeaders })));
+
+  const rangeHeader = req.headers.get('range');
+  if (rangeHeader) {
+    const match = /^bytes=(\d*)-(\d*)$/i.exec(rangeHeader.trim());
+    if (match) {
+      const start = match[1] ? Number(match[1]) : 0;
+      const end = match[2] ? Math.min(total - 1, Number(match[2])) : total - 1;
+      if (start >= 0 && start <= end && start < total) {
+        const chunk = buf.slice(start, end + 1);
+        return new Response(chunk, {
+          status: 206,
+          headers: {
+            'content-type': contentType,
+            'content-range': `bytes ${start}-${end}/${total}`,
+            'content-length': String(chunk.byteLength),
+            'accept-ranges': 'bytes',
+            'cache-control': 'public, max-age=604800',
+          },
+        });
+      }
+      return new Response(null, {
+        status: 416,
+        headers: { 'content-range': `bytes */${total}` },
+      });
+    }
+  }
+
+  return new Response(buf, { status: 200, headers: fullHeaders });
+});
+
 // Serve Vite static assets for everything else
 app.all('*', (c) => c.env.ASSETS.fetch(c.req.raw));
 
