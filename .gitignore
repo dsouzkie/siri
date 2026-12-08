@@ -8,5 +8,5 @@ dist/
 *.log
 .DS_Store
 *.tsbuildinfo
-public/video/*.mp4
+public/video/birthday-message.mp4
 siri me/
